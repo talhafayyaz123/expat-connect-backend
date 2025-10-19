@@ -1,0 +1,254 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  firstName      String
+  lastName       String
+  email          String    @unique
+  password       String
+  summitMember   String?
+  summitVerify   Boolean   @default(false)
+  dob            DateTime?
+  zodiac         String?
+  age            Int?
+  country        String?
+  memberSeeking  String?
+  gender         String?
+  phoneNumber    String?
+  isDeleted      Boolean   @default(false)
+  haveRoom       Boolean   @default(false)
+  state          String?
+  otp            Int?
+  expirationOtp  DateTime?
+  isPayment      Boolean   @default(false)
+  subscriptionId String?
+  planName       String?
+  customerId     String?
+
+  city              String?
+  verificationImage String?
+  priceId           String?
+  profileImage      String?
+  role              UserRoleEnum     @default(USER)
+  status            UserStatus       @default(ACTIVE)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  destination       Destination[]
+  selection         Selection?
+  testimonial       Testimonial[]
+  favorites         Favorites[]      @relation("UserFavorites") // Relation to favorites as user
+  buddyOf           Favorites[]      @relation("UserFavoritesBuddy") // Reverse relation to buddy
+  takingPoints      TakingPoints[]
+  lifestyle         Lifestyle?
+  author            Blog[]
+  visitor              ProfileVisitor[]@relation("Visitor")
+  visitedProfile       ProfileVisitor[]  @relation("VisitedProfile")
+  bio              String?
+
+  @@map("users")
+}
+
+model Favorites {
+  id     String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String @db.ObjectId
+
+  buddyId   String   @db.ObjectId
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  buddy     User     @relation("UserFavoritesBuddy", fields: [buddyId], references: [id])
+  user      User     @relation("UserFavorites", fields: [userId], references: [id])
+}
+
+model Destination {
+  id                 String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId             String   @db.ObjectId
+  user               User     @relation(fields: [userId], references: [id])
+  destinationCountry String
+  destinationCity    String
+  travelType         String
+  TravelBegins       DateTime
+  haveRoom           Boolean?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Selection {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId       String   @unique @db.ObjectId
+  user         User     @relation(fields: [userId], references: [id])
+  personality  Json
+  philosophies Json
+  goals        Json
+  hobbies      Json
+  socialGroups Json
+  foodieFan    Json
+  musicalTastes  Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  content   String
+  rating    Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TakingPoints {
+  id                            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId                        String   @db.ObjectId
+  user                          User     @relation(fields: [userId], references: [id])
+  cleanlinessLevel              String?
+  workLevel                     String?
+  sleepSchedule                 String?
+  cleaningHabit                 String?
+  financialHabit                String?
+  cookingHabit                  String?
+  decorationStyle               String?
+  communicationStyle            String?
+  anyThingElse                  String?
+  mediaType                     String?
+  cleanlinessRate               String?
+  cookingDescription            String?
+  houseMateRelation             String?
+  financialHabitDescription     String?
+  communicationStyleDescription String?
+  petFriendlyDescription        String?
+  hostFriend                    String?
+  workRoutine                   String?
+  sleepDescription              String?
+  vapingProduct                 String?
+  consumeAlcohol                String?
+  drugDescription               String?
+  potentialDescription          String?
+  regardingHealth               String?
+  relagiouseDescription         String?
+  haveAllergies                 String?
+  politicalValues                 String?
+  createdAt                     DateTime @default(now())
+  updatedAt                     DateTime @updatedAt
+}
+
+model Lifestyle {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  monthlyBudget    Int
+  maritalStatus    String
+  ethnicity        String
+  religion         String
+  children         String
+  pets             String
+  education        String
+  employmentStatus String
+  haveBusiness     Boolean  @default(false)
+  industry         String?
+  companyName      String?
+  serviceDes       String?
+  facebook         String?
+  instagram        String?
+  youtube          String?
+  website          String?
+  linkedin String?
+  userId           String   @unique @db.ObjectId
+  user             User     @relation(fields: [userId], references: [id])
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Price {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount        Int
+  name          String
+  priceId       String
+  productId     String
+  features      Json
+  description   String?
+  currency      String
+  interval      String
+  active        Boolean
+  intervalCount Int
+  freeTrailDays Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model PaymentInfo {
+  id                 String    @id @default(auto()) @map("_id") @db.ObjectId
+  userEmail          String?
+  subscriptionPlane  String?
+  subscriptionId     String?
+  date               DateTime?
+  amount             Float?
+  tranId             String?
+  status             String?
+  hosted_invoice_url String?
+  invoice_pdf        String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Blog {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  banner    String
+  title     String
+  content   String
+  wordCount Int      @default(0)
+  authorId  String   @db.ObjectId
+  author    User     @relation(fields: [authorId], references: [id])
+  country   String
+  services  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ProfileVisitor {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId           String   @db.ObjectId // The user who visited the profile
+  visitedProfileId String   @db.ObjectId // The profile that was visited
+  visitor          User     @relation("Visitor",fields: [userId], references: [id]) 
+  visitedProfile   User     @relation("VisitedProfile",fields: [visitedProfileId], references: [id]) 
+  ipAddress        String? @default("") 
+  visitedAt        DateTime @default(now()) 
+}
+
+model Conversation {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt   DateTime  @default(now())
+  participants String[] @db.ObjectId
+  messages    Message[] @relation("ConversationToMessages")
+  deletedFor  String[]  @db.ObjectId // Added for per-user soft delete
+}
+
+model Message {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  conversationId String        @db.ObjectId
+  conversation   Conversation  @relation("ConversationToMessages", fields: [conversationId], references: [id])
+  text           String
+  senderId       String
+  createdAt      DateTime      @default(now())
+  deletedFor     String[]      @db.ObjectId // Added for per-user soft delete
+  isSeen         Boolean       @default(false) // Added for unread/read tracking
+}
+
+enum UserRoleEnum {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
